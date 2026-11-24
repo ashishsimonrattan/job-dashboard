@@ -59,6 +59,7 @@ tbody tr { border-left: 4px solid transparent; }
 tbody tr:hover { background: #ffffff06; }
 tr.s-new { border-left-color: var(--new); background: #a855f712; }
 tr.s-queued, tr.s-tailoring, tr.s-applying { border-left-color: var(--progress); background: #3b82f612; }
+tr.s-login_required { border-left-color: #FF9800; background: #FF980014; }
 tr.s-needs_manual { border-left-color: var(--manual); background: #f59e0b14; }
 tr.s-blocked, tr.s-failed { border-left-color: var(--blocked); background: #ef444414; }
 tr.s-submitted { border-left-color: var(--submitted); background: #22c55e10; }
@@ -109,3 +110,16 @@ dialog menu { display: flex; justify-content: flex-end; gap: 8px; padding: 0; }
 .toasts { position: fixed; right: 18px; bottom: 18px; display: flex; flex-direction: column; gap: 8px; z-index: 30; }
 .toast { background: var(--panel2); border: 1px solid var(--line); border-left: 4px solid var(--new); padding: 10px 14px; border-radius: 8px; max-width: 380px; box-shadow: 0 8px 24px #0008; }
 .toast.ok { border-left-color: var(--submitted); } .toast.warn { border-left-color: var(--manual); } .toast.err { border-left-color: var(--blocked); }
+
+.login-portals { background: var(--panel); border: 1px solid #FF9800; border-left: 4px solid #FF9800; border-radius: 8px; padding: 14px 22px; margin: 0 22px 12px; }
+.login-portals h3 { margin: 0 0 12px; color: #FF9800; font-size: 14px; }
+.portal-list { display: flex; flex-wrap: wrap; gap: 12px; }
+.portal-item { background: var(--panel2); border: 1px solid #FF9800; border-radius: 8px; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 280px; }
+.portal-info { flex: 1; }
+.portal-name { font-weight: 600; color: #FF9800; }
+.portal-jobs { color: var(--muted); font-size: 12px; margin-top: 2px; }
+.portal-action { display: flex; gap: 6px; }
+.btn.login { background: #FF9800; border-color: #FFB74D; color: #000; }
+.btn.login:hover:not(:disabled) { filter: brightness(1.15); }
+.btn.login-complete { background: #22c55e; border-color: #16a34a; }
+.pill.s-login_required { background: #FF980033; color: #FFD54F; }

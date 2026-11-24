@@ -262,6 +262,9 @@ class Applier:
 
     # ---- form handling -------------------------------------------------
     def _apply(self, job):
+        # Store current job for login detection
+        self._current_job = job
+        
         ats = job["ats"]
         url = job["apply_url"] or job["url"]
         context = self._browser()
@@ -327,8 +330,26 @@ class Applier:
                     self._solve_captcha(page, frame, src)
                     return
         body = page.inner_text("body")[:4000] if page.locator("body").count() else ""
+        
+        # Check if login is required (new feature)
         if not page.locator("input[type=file], input[type=email]").count() and SIGN_IN.search(body):
-            raise ManualAction("needs_manual", "Portal requires sign-in — log in once in the automation browser, then retry")
+            # Detect which portal requires login
+            from . import login_manager
+            mgr = login_manager.get_login_manager()
+            portal_info = mgr.detect_login_required(page.url, body)
+            
+            if portal_info:
+                portal_name, portal_obj = portal_info
+                # Mark job as requiring login
+                current_job = getattr(self, '_current_job', None)
+                if current_job:
+                    mgr.mark_login_required(current_job['id'], portal_name, current_job)
+                    raise ManualAction("login_required", 
+                                      f"Login required for {portal_name} portal. "
+                                      f"You'll be able to login and batch-apply after authentication.")
+            else:
+                raise ManualAction("needs_manual", "Portal requires sign-in — log in once in the automation browser, then retry")
+        
         if re.search(r"no longer (accepting|available|open)|position (has been )?(filled|closed)|job not found|page not found", body, re.I):
             raise ManualAction("blocked", "Posting appears closed or unavailable")
 
