@@ -2,7 +2,7 @@
   "host": "127.0.0.1",
   "port": 8765,
   "poll_enabled": true,
-  "poll_seconds": 60,
+  "poll_seconds": 300,
   "auto_submit": true,
   "max_experience_years": 2,
   "browser_channel": "msedge",
@@ -15,11 +15,40 @@
     "microsoft": true,
     "amazon": true,
     "greenhouse": [
-      "stripe", "databricks", "rubrik", "groww", "mongodb", "twilio", "gitlab", "airbnb",
-      "okta", "samsara", "druva", "elastic", "datadog", "coinbase", "zscaler",
-      "razorpaysoftwareprivatelimited", "hackerrank", "inmobi"
+      "stripe",
+      "databricks",
+      "rubrik",
+      "groww",
+      "mongodb",
+      "twilio",
+      "gitlab",
+      "airbnb",
+      "okta",
+      "samsara",
+      "druva",
+      "elastic",
+      "datadog",
+      "coinbase",
+      "zscaler",
+      "razorpaysoftwareprivatelimited",
+      "hackerrank",
+      "inmobi"
     ],
-    "lever": ["cred", "meesho", "zeta", "paytm", "spotify", "fampay"],
-    "ashby": ["notion", "openai", "sarvam", "atlan", "clickhouse", "snowflake"]
+    "lever": [
+      "cred",
+      "meesho",
+      "zeta",
+      "paytm",
+      "spotify",
+      "fampay"
+    ],
+    "ashby": [
+      "notion",
+      "openai",
+      "sarvam",
+      "atlan",
+      "clickhouse",
+      "snowflake"
+    ]
   }
 }

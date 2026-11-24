@@ -1,14 +1,15 @@
 const STATUS = {
-  new:          { label: 'New',            color: 'var(--new)',       hint: 'Just discovered — not reviewed yet' },
-  seen:         { label: 'Not applied',    color: 'var(--seen)',      hint: 'Reviewed / imported, not applied' },
-  queued:       { label: 'Queued',         color: 'var(--progress)',  hint: 'Waiting for the application worker' },
-  tailoring:    { label: 'Tailoring CV',   color: 'var(--progress)',  hint: 'Building the one-page résumé' },
-  applying:     { label: 'Applying…',      color: 'var(--progress)',  hint: 'Filling the form in the browser' },
-  needs_manual: { label: 'Needs you',      color: 'var(--manual)',    hint: 'Sign-in / extra questions — tab left open, pre-filled' },
-  blocked:      { label: 'Blocked',        color: 'var(--blocked)',   hint: 'CAPTCHA / closed posting — apply manually' },
-  failed:       { label: 'Error',          color: 'var(--failed)',    hint: 'Automation failed — retry or apply manually' },
-  submitted:    { label: 'Submitted ✓',    color: 'var(--submitted)', hint: 'Portal confirmed the application' },
-  skipped:      { label: 'Skipped',        color: 'var(--skipped)',   hint: 'You chose not to apply' },
+  new:            { label: 'New',            color: 'var(--new)',       hint: 'Just discovered — not reviewed yet' },
+  seen:           { label: 'Not applied',    color: 'var(--seen)',      hint: 'Reviewed / imported, not applied' },
+  queued:         { label: 'Queued',         color: 'var(--progress)',  hint: 'Waiting for the application worker' },
+  tailoring:      { label: 'Tailoring CV',   color: 'var(--progress)',  hint: 'Building the one-page résumé' },
+  applying:       { label: 'Applying…',      color: 'var(--progress)',  hint: 'Filling the form in the browser' },
+  login_required: { label: 'Login needed',   color: '#FF9800',          hint: 'Portal requires login — batch-apply after you log in' },
+  needs_manual:   { label: 'Needs you',      color: 'var(--manual)',    hint: 'Sign-in / extra questions — tab left open, pre-filled' },
+  blocked:        { label: 'Blocked',        color: 'var(--blocked)',   hint: 'CAPTCHA / closed posting — apply manually' },
+  failed:         { label: 'Error',          color: 'var(--failed)',    hint: 'Automation failed — retry or apply manually' },
+  submitted:      { label: 'Submitted ✓',    color: 'var(--submitted)', hint: 'Portal confirmed the application' },
+  skipped:        { label: 'Skipped',        color: 'var(--skipped)',   hint: 'You chose not to apply' },
 };
 const ACTIVE = ['queued', 'tailoring', 'applying'];
 const HDRS = { 'Content-Type': 'application/json', 'X-Requested-With': 'job-dashboard' };
@@ -147,6 +148,44 @@ function renderSources(status) {
       <b>${esc(r.source)}</b> — ${r.error ? esc(r.error) : `${r.found} new · ${r.seconds}s`}</li>`).join('') || '<li class="muted">No scan yet</li>';
 }
 
+async function loadLoginPortals() {
+  try {
+    const { portals } = await api('/api/login-status');
+    const section = $('#loginPortals');
+    if (!portals || portals.length === 0) {
+      section.hidden = true;
+      return;
+    }
+    section.hidden = false;
+    $('#portalList').innerHTML = portals.map(([portalName, jobCount]) => `
+      <div class="portal-item">
+        <div class="portal-info">
+          <div class="portal-name">${esc(portalName)}</div>
+          <div class="portal-jobs">${jobCount} job${jobCount === 1 ? '' : 's'} waiting for login</div>
+        </div>
+        <div class="portal-action">
+          <button class="btn login small" data-portal="${esc(portalName)}" onclick="markPortalLoginComplete('${esc(portalName)}')">
+            Log in & apply
+          </button>
+        </div>
+      </div>
+    `).join('');
+  } catch (err) {
+    console.error('Failed to load login status:', err);
+  }
+}
+
+async function markPortalLoginComplete(portalName) {
+  try {
+    const { queued_count } = await api('/api/mark-login-complete', { portal: portalName });
+    toast(`Queued ${queued_count} application${queued_count === 1 ? '' : 's'} for ${portalName}`, 'ok');
+    await loadLoginPortals();
+    await loadJobs();
+  } catch (err) {
+    toast(`Error queueing applications: ${err.message}`, 'err');
+  }
+}
+
 async function loadJobs() {
   const data = await api('/api/jobs');
   const before = state.knownIds;
@@ -161,6 +200,7 @@ async function loadJobs() {
     const prev = state.prevStatus[j.id];
     if (prev && prev !== j.status) {
       if (j.status === 'submitted') toast(`✅ <b>${esc(j.company)}</b> — submitted`, 'ok');
+      if (j.status === 'login_required') toast(`🔐 <b>${esc(j.company)}</b> — login required: ${esc(j.status_detail || '')}`, 'warn');
       if (j.status === 'needs_manual') toast(`🟠 <b>${esc(j.company)}</b> needs you: ${esc(j.status_detail || '')}`, 'warn');
       if (['blocked', 'failed'].includes(j.status)) toast(`🔴 <b>${esc(j.company)}</b>: ${esc(j.status_detail || '')}`, 'err');
     }
@@ -172,6 +212,7 @@ async function loadJobs() {
   $('#sourceFilter').innerHTML = '<option value="">All sources</option>' + sources.map(s => `<option ${s === current ? 'selected' : ''}>${esc(s)}</option>`).join('');
   renderLegend();
   renderTable();
+  await loadLoginPortals();
 }
 
 async function loadStatus() {

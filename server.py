@@ -170,6 +170,36 @@ class Handler(BaseHTTPRequestHandler):
             return self._json({"settings": update_settings(body)})
         if path == "/api/import-tracker":
             return self._json({"imported": tracker.import_rows()})
+        
+        # Login management endpoints
+        if path == "/api/login-status":
+            from jobapp import login_manager
+            mgr = login_manager.get_login_manager()
+            portals_needing_login = mgr.get_portals_needing_login()
+            return self._json({"portals": portals_needing_login})
+        
+        if path == "/api/mark-login-complete":
+            portal_name = body.get("portal")
+            if not portal_name:
+                return self._json({"error": "portal name required"}, 400)
+            from jobapp import login_manager
+            mgr = login_manager.get_login_manager()
+            queued_jobs = mgr.mark_login_complete(portal_name)
+            # Queue jobs for batch apply
+            if queued_jobs:
+                applier.enqueue([job["id"] for job in queued_jobs])
+            return self._json({"ok": True, "queued_count": len(queued_jobs)})
+        
+        if path == "/api/apply-to-portal":
+            portal_name = body.get("portal")
+            if not portal_name:
+                return self._json({"error": "portal name required"}, 400)
+            from jobapp import login_manager
+            mgr = login_manager.get_login_manager()
+            queued_jobs = mgr.get_queued_jobs_for_portal(portal_name)
+            if queued_jobs:
+                applier.enqueue([job["id"] for job in queued_jobs])
+            return self._json({"ok": True, "queued_count": len(queued_jobs)})
 
         parts = path.strip("/").split("/")
         if len(parts) == 4 and parts[:2] == ["api", "jobs"]:
