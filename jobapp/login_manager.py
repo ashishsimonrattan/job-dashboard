@@ -28,13 +28,33 @@ class LoginPortal:
         self.last_auth_time = None
         
     def matches(self, url, page_text):
-        """Check if URL and page match this portal."""
-        return (re.search(self.url_pattern, url, re.I) and 
-                not re.search(self.auth_indicator, page_text, re.I))
+        """Check if URL and page match this portal and require login.
+        
+        Returns True if:
+        - URL matches the portal pattern AND
+        - Page shows login/sign-in content (NOT already authenticated)
+        """
+        if not re.search(self.url_pattern, url, re.I):
+            return False
+        
+        # Check for logout/authenticated indicators (means already logged in)
+        if re.search(self.auth_indicator, page_text, re.I):
+            return False  # User is logged in
+        
+        # Check for login/sign-in content
+        if re.search(r"sign\s*in|log\s*in|login|create\s*account", page_text, re.I):
+            return True  # Login is required
+        
+        return False
 
 
 # Common career portals requiring authentication
 KNOWN_PORTALS = {
+    "amazon": LoginPortal(
+        "Amazon",
+        r"amazon\.com|amazon\.jobs",
+        r"sign\s*out|log\s*out|my\s*jobs"
+    ),
     "greenhouse": LoginPortal(
         "Greenhouse",
         r"greenhouse\.io",
@@ -69,6 +89,16 @@ KNOWN_PORTALS = {
         "Jobvite",
         r"jobvite\.com",
         r"sign\s*in|log\s*in"
+    ),
+    "linkedin": LoginPortal(
+        "LinkedIn",
+        r"linkedin\.com|jobs\.linkedin",
+        r"sign\s*out|log\s*out|my\s*jobs|your\s*dashboard"
+    ),
+    "google": LoginPortal(
+        "Google Careers",
+        r"google\.com/careers|careers\.google\.com",
+        r"sign\s*out|log\s*out|profile"
     ),
 }
 

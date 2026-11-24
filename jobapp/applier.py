@@ -4,6 +4,7 @@ Rules enforced here:
 * Only jobs the user explicitly clicked "Apply" on are ever processed.
 * CAPTCHAs and unanswered required questions are handled automatically when possible.
 * A job is only marked "submitted" when the portal shows a confirmation message.
+* Uses MCP intelligence for portal detection, resume tailoring, and application decisions.
 """
 import queue
 import re
@@ -13,6 +14,7 @@ from pathlib import Path
 
 from . import captcha, db, tailor, tracker
 from .config import BROWSER_PROFILE, load_profile, load_settings
+from .mcp_intelligence import get_job_analyzer, get_portal_intelligence, get_resume_optimizer
 
 FIELD_RULES = [
     (r"first\s*name|given\s*name|forename", "first_name"),
@@ -265,6 +267,24 @@ class Applier:
         # Store current job for login detection
         self._current_job = job
         
+        # Use MCP to analyze job and make intelligent decisions
+        job_analyzer = get_job_analyzer()
+        job_analysis = job_analyzer.analyze_job({
+            "id": job["id"],
+            "title": job.get("title", ""),
+            "company": job.get("company", ""),
+            "description": job.get("description", ""),
+            "experience_required": job.get("experience_required", ""),
+        })
+        
+        # Log job analysis
+        db.log(job["id"], "info", f"JD Analysis: focus={job_analysis['domain']}, "
+                                   f"match_score={job_analysis['match_score']:.0f}, "
+                                   f"can_apply={job_analysis['can_apply']}")
+        
+        # Store analysis for later use
+        self._current_job_analysis = job_analysis
+        
         ats = job["ats"]
         url = job["apply_url"] or job["url"]
         context = self._browser()
@@ -331,8 +351,12 @@ class Applier:
                     return
         body = page.inner_text("body")[:4000] if page.locator("body").count() else ""
         
-        # Check if login is required (new feature)
-        if not page.locator("input[type=file], input[type=email]").count() and SIGN_IN.search(body):
+        # Use MCP portal intelligence to detect login requirements
+        portal_intelligence = get_portal_intelligence()
+        portal_analysis = portal_intelligence.analyze_portal(page.url, body)
+        
+        # Check if login is required (enhanced with MCP)
+        if portal_analysis["requires_login"]:
             # Detect which portal requires login
             from . import login_manager
             mgr = login_manager.get_login_manager()
@@ -344,11 +368,26 @@ class Applier:
                 current_job = getattr(self, '_current_job', None)
                 if current_job:
                     mgr.mark_login_required(current_job['id'], portal_name, current_job)
+                    # Log MCP portal analysis
+                    db.log(current_job['id'], "info", f"Portal analysis: {portal_analysis['portal_name']}, "
+                                                       f"login_method={portal_analysis['login_method']}")
                     raise ManualAction("login_required", 
-                                      f"Login required for {portal_name} portal. "
+                                      f"Login required for {portal_name} portal ({portal_analysis['login_method']}). "
                                       f"You'll be able to login and batch-apply after authentication.")
             else:
-                raise ManualAction("needs_manual", "Portal requires sign-in — log in once in the automation browser, then retry")
+                # Generic login detection - still treat as login_required
+                from . import login_manager
+                mgr = login_manager.get_login_manager()
+                current_job = getattr(self, '_current_job', None)
+                if current_job:
+                    # Try to identify portal from URL
+                    domain = re.search(r"(?:https?://)?([a-z-]+(?:\.[a-z-]+)+)", page.url, re.I)
+                    portal_name = domain.group(1) if domain else "unknown_portal"
+                    mgr.mark_login_required(current_job['id'], portal_name, current_job)
+                    db.log(current_job['id'], "info", f"Generic login detected: {portal_name}")
+                raise ManualAction("login_required", 
+                                  f"Login required ({portal_analysis['login_method']}). "
+                                  f"Sign in once, then apply to all queued jobs.")
         
         if re.search(r"no longer (accepting|available|open)|position (has been )?(filled|closed)|job not found|page not found", body, re.I):
             raise ManualAction("blocked", "Posting appears closed or unavailable")

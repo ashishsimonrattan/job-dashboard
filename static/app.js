@@ -107,6 +107,7 @@ function actions(j) {
     const label = ['needs_manual', 'blocked', 'failed'].includes(j.status) ? 'Retry' : 'Apply';
     out.push(`<button class="btn small apply" data-act="apply" ${busy ? 'disabled' : ''}>${label}</button>`);
   }
+  out.push(`<button class="btn small" data-act="preview" title="See your tailored resume for this role">Preview CV</button>`);
   out.push(`<a class="btn small" href="${esc(j.apply_url || j.url)}" target="_blank" rel="noopener">Open ↗</a>`);
   if (j.resume_path) out.push(`<a class="btn small" href="/api/resume/${encodeURIComponent(j.id)}" target="_blank">CV</a>`);
   if (['needs_manual', 'blocked', 'failed'].includes(j.status))
@@ -263,6 +264,7 @@ async function apply(ids) {
 async function rowAction(id, act) {
   const job = state.jobs.find(j => j.id === id);
   if (act === 'apply') return apply([id]);
+  if (act === 'preview') return showResumePreview(id);
   if (act === 'details') return showDetails(id);
   if (act === 'mark') {
     $('#markText').value = '';
@@ -293,6 +295,72 @@ async function showDetails(id) {
     <h3>Description</h3>
     <pre>${esc(job.description || 'No description stored (imported from tracker).')}</pre>`;
   $('#drawer').hidden = false;
+}
+
+async function showResumePreview(id) {
+  const job = state.jobs.find(j => j.id === id);
+  if (!job) return;
+  
+  try {
+    const preview = await api(`/api/resume-preview/${encodeURIComponent(id)}`);
+    const { profile, skills, analysis_notes } = preview;
+    
+    let html = `
+      <h2>Resume Preview for ${esc(job.title)}</h2>
+      <p class="resume-preview-subtitle">${esc(job.company)} · ${esc(job.location)}</p>
+      
+      <div class="resume-profile">
+        <strong>Profile:</strong><br>${esc(profile)}
+      </div>
+      
+      <div class="resume-skills-section">
+        <h4>Languages</h4>
+        <div class="resume-skills-list">
+          ${(skills.languages || []).map(s => `<span class="skill-tag">${esc(s)}</span>`).join('')}
+        </div>
+      </div>
+      
+      <div class="resume-skills-section">
+        <h4>Frameworks & Libraries</h4>
+        <div class="resume-skills-list">
+          ${(skills.frameworks || []).map(s => `<span class="skill-tag">${esc(s)}</span>`).join('')}
+        </div>
+      </div>
+      
+      <div class="resume-skills-section">
+        <h4>Cloud & Tools</h4>
+        <div class="resume-skills-list">
+          ${(skills.tools || []).map(s => `<span class="skill-tag">${esc(s)}</span>`).join('')}
+        </div>
+      </div>`;
+    
+    if (analysis_notes && typeof analysis_notes === 'object' && Object.keys(analysis_notes).length > 0) {
+      html += `<div class="resume-analysis">
+        <h4>Role Analysis</h4>`;
+      if (analysis_notes.recommended_profile) {
+        html += `<div class="analysis-item"><b>Profile:</b> ${esc(analysis_notes.recommended_profile)}</div>`;
+      }
+      if (analysis_notes.keywords_matched && Object.keys(analysis_notes.keywords_matched).length > 0) {
+        const kw = Object.entries(analysis_notes.keywords_matched)
+          .filter(([_, v]) => v && v.length > 0)
+          .map(([k, v]) => `${k}: ${esc(v.slice(0, 3).join(', '))}${v.length > 3 ? '...' : ''}`)
+          .join(' · ');
+        html += `<div class="analysis-item"><b>Keywords matched:</b> ${kw}</div>`;
+      }
+      if (analysis_notes.yoe_analysis) {
+        html += `<div class="analysis-item"><b>Experience:</b> ${esc(analysis_notes.yoe_analysis)}</div>`;
+      }
+      if (analysis_notes.recommendation) {
+        html += `<div class="analysis-item"><b>Recommendation:</b> ${esc(analysis_notes.recommendation)}</div>`;
+      }
+      html += `</div>`;
+    }
+    
+    $('#resumePreviewContent').innerHTML = html;
+    $('#resumePreviewDialog').showModal();
+  } catch (err) {
+    toast(`Failed to load preview: ${esc(err.message)}`, 'err');
+  }
 }
 
 function bind() {

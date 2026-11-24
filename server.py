@@ -113,44 +113,70 @@ class Handler(BaseHTTPRequestHandler):
         return self.headers.get("X-Requested-With") == "job-dashboard"
 
     def do_GET(self):
-        url = urlparse(self.path)
-        path = url.path
-        if path in ("/", "/index.html"):
-            return self._file(STATIC / "index.html")
-        if path.startswith("/static/"):
-            target = (STATIC / unquote(path[len("/static/"):])).resolve()
-            if STATIC.resolve() not in target.parents:
-                return self._json({"error": "forbidden"}, 403)
-            return self._file(target)
-        if path == "/api/jobs":
-            jobs = db.list_jobs()
-            return self._json({"jobs": jobs, "stats": stats(jobs)})
-        if path == "/api/status":
-            settings = load_settings()
-            return self._json({
-                "refreshing": refresher.running, "last_started": refresher.last_started,
-                "last_finished": refresher.last_finished, "last_new": refresher.last_new,
-                "report": refresher.report, "error": refresher.error,
-                "next_poll_in": max(0, int((refresher.next_poll or time.time()) - time.time())),
-                "queue": applier.pending(), "current": applier.current,
-                "settings": {k: settings[k] for k in ("poll_enabled", "poll_seconds", "auto_submit")},
-            })
-        if path.startswith("/api/jobs/"):
-            job_id = unquote(path[len("/api/jobs/"):])
-            job = db.get(job_id)
-            if not job:
-                return self._json({"error": "not found"}, 404)
-            return self._json({"job": job, "events": db.events(job_id, 50)})
-        if path == "/api/events":
-            limit = int(parse_qs(url.query).get("limit", ["100"])[0])
-            return self._json({"events": db.events(None, min(limit, 500))})
-        if path.startswith("/api/resume/"):
-            job = db.get(unquote(path[len("/api/resume/"):]))
-            if not job or not job.get("resume_path"):
-                return self._json({"error": "no resume yet"}, 404)
-            resume = Path(job["resume_path"])
-            return self._file(resume, resume.name)
-        return self._json({"error": "not found"}, 404)
+        try:
+            url = urlparse(self.path)
+            path = url.path
+            if path in ("/", "/index.html"):
+                return self._file(STATIC / "index.html")
+            if path.startswith("/static/"):
+                target = (STATIC / unquote(path[len("/static/"):])).resolve()
+                if STATIC.resolve() not in target.parents:
+                    return self._json({"error": "forbidden"}, 403)
+                return self._file(target)
+            if path == "/api/jobs":
+                jobs = db.list_jobs()
+                return self._json({"jobs": jobs, "stats": stats(jobs)})
+            if path == "/api/status":
+                settings = load_settings()
+                return self._json({
+                    "refreshing": refresher.running, "last_started": refresher.last_started,
+                    "last_finished": refresher.last_finished, "last_new": refresher.last_new,
+                    "report": refresher.report, "error": refresher.error,
+                    "next_poll_in": max(0, int((refresher.next_poll or time.time()) - time.time())),
+                    "queue": applier.pending(), "current": applier.current,
+                    "settings": {k: settings[k] for k in ("poll_enabled", "poll_seconds", "auto_submit")},
+                })
+            if path.startswith("/api/jobs/"):
+                job_id = unquote(path[len("/api/jobs/"):])
+                job = db.get(job_id)
+                if not job:
+                    return self._json({"error": "not found"}, 404)
+                return self._json({"job": job, "events": db.events(job_id, 50)})
+            if path == "/api/events":
+                limit = int(parse_qs(url.query).get("limit", ["100"])[0])
+                return self._json({"events": db.events(None, min(limit, 500))})
+            if path.startswith("/api/resume/"):
+                job = db.get(unquote(path[len("/api/resume/"):]))
+                if not job or not job.get("resume_path"):
+                    return self._json({"error": "no resume yet"}, 404)
+                resume = Path(job["resume_path"])
+                return self._file(resume, resume.name)
+            
+            # Resume preview endpoints
+            if path.startswith("/api/resume-preview/"):
+                job_id = unquote(path[len("/api/resume-preview/"):])
+                job = db.get(job_id)
+                if not job:
+                    return self._json({"error": "not found"}, 404)
+                try:
+                    from jobapp import tailor
+                    # Generate tailored resume content preview
+                    profile, skills_text, notes = tailor.build_tailored_content(job)
+                    return self._json({
+                        "job_id": job_id,
+                        "company": job.get("company"),
+                        "title": job.get("title"),
+                        "profile": profile,
+                        "skills": skills_text,
+                        "analysis_notes": notes
+                    })
+                except Exception as e:
+                    return self._json({"error": str(e)}, 500)
+            
+            return self._json({"error": "not found"}, 404)
+        except Exception as e:
+            import traceback
+            return self._json({"error": f"Server error: {str(e)}", "traceback": traceback.format_exc()}, 500)
 
     def do_POST(self):
         if not self._same_origin():

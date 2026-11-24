@@ -234,3 +234,93 @@ def build(job, target_path):
             shutil.copy(pdf, target_path)
             return f"{profile} profile; languages: {', '.join(languages)}"
     raise RuntimeError("Résumé failed one-page validation: " + ", ".join(last_problems))
+
+
+def build_tailored_content(job):
+    """Generate tailored resume content (profile, skills) for preview without building PDF.
+    
+    Returns:
+        (profile_text, skills_text, analysis_notes)
+    """
+    # Use smart tailoring for better ATS matching
+    result = skills_for_smart(job)
+    if len(result) == 4:
+        languages, frameworks, tools, analysis = result
+    else:
+        languages, frameworks, tools = result
+        analysis = None
+    
+    # Choose profile based on job
+    focus = choose_focus(job)
+    profile_text = PROFILES.get(focus, PROFILES["backend"])
+    
+    # Format skills text
+    skills_text = {
+        "languages": languages,
+        "frameworks": frameworks,
+        "tools": tools,
+    }
+    
+    # Prepare analysis notes
+    analysis_notes = ""
+    if analysis:
+        recommended_focus = analysis.get('recommended_focus', focus)
+        keywords_found = analysis['jd_analysis'].get('keywords_found', {})
+        should_apply = analysis.get('should_apply', True)
+        
+        analysis_notes = {
+            "recommended_profile": recommended_focus,
+            "keywords_matched": keywords_found,
+            "should_apply": should_apply,
+            "yoe_analysis": analysis.get('yoe_analysis', ''),
+            "recommendation": analysis.get('recommendation', '')
+        }
+    
+    return profile_text, skills_text, analysis_notes
+
+
+def build_mcp_tailored_resume(job):
+    """
+    Build a highly optimized tailored resume using MCP intelligence.
+    
+    This function uses the MCP intelligence layer to:
+    1. Deeply analyze the job description
+    2. Match it to Amadeus projects and experience
+    3. Generate role-specific profile statements
+    4. Select and prioritize skills based on job requirements
+    5. Determine the best resume focus (backend, frontend, fullstack, etc.)
+    
+    Returns:
+        {
+            "profile": str,
+            "highlighted_skills": [str],
+            "projects": [str],
+            "keywords": [str],
+            "domain": str,
+            "match_score": float,
+            "recommendation": str,
+        }
+    """
+    from .mcp_intelligence import get_job_analyzer, get_resume_optimizer
+    
+    # Analyze the job using MCP
+    analyzer = get_job_analyzer()
+    job_analysis = analyzer.analyze_job(job)
+    
+    # Optimize resume for this job
+    optimizer = get_resume_optimizer()
+    resume_opt = optimizer.optimize_for_job(job_analysis)
+    
+    return {
+        "domain": job_analysis["domain"],
+        "match_score": job_analysis["match_score"],
+        "profile": resume_opt["profile"],
+        "highlighted_skills": resume_opt["highlighted_skills"],
+        "projects": job_analysis["matching_projects"],
+        "keywords": resume_opt["keywords_to_emphasize"],
+        "recommendation": resume_opt["tone"],
+        "can_apply": job_analysis["can_apply"],
+        "concerns": job_analysis["concerns"],
+        "analysis": job_analysis,
+    }
+
