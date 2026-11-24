@@ -319,9 +319,11 @@ class Applier:
                                                  "challenges.cloudflare.com")):
                 try:
                     box = frame.frame_element().bounding_box()
+                    is_visible = frame.frame_element().is_visible()
                 except Exception:
                     box = None
-                if box and box["height"] > 60:
+                    is_visible = False
+                if box and box["height"] > 60 and is_visible:
                     self._solve_captcha(page, frame, src)
                     return
         body = page.inner_text("body")[:4000] if page.locator("body").count() else ""
@@ -332,23 +334,25 @@ class Applier:
 
     def _solve_captcha(self, page, frame, src):
         try:
-            page.wait_for_timeout(2000)
+            page.wait_for_timeout(1000)
             captcha_type = captcha.detect_captcha(page)
             
-            if captcha_type:
-                db.log("captcha", "info", f"Detected {captcha_type} - attempting to solve")
-                if captcha.solve_captcha(page, captcha_type):
-                    db.log("captcha", "info", f"Successfully solved {captcha_type}")
-                    page.wait_for_timeout(2000)
-                else:
-                    db.log("captcha", "warn", f"Could not solve {captcha_type} automatically")
-                    raise ManualAction("blocked", f"CAPTCHA ({captcha_type}) requires manual completion")
+            if not captcha_type:
+                db.log("captcha", "info", "CAPTCHA iframe detected but no active CAPTCHA found - skipping")
+                return
+            
+            db.log("captcha", "info", f"Detected {captcha_type} - attempting to solve")
+            if captcha.solve_captcha(page, captcha_type):
+                db.log("captcha", "info", f"Successfully solved {captcha_type}")
+                page.wait_for_timeout(1500)
             else:
-                raise ManualAction("blocked", "CAPTCHA / human verification shown — please complete it in the open tab")
-                
+                db.log("captcha", "warn", f"Could not solve {captcha_type} automatically")
+                raise ManualAction("blocked", f"CAPTCHA ({captcha_type}) requires manual completion")
+            
         except ManualAction:
             raise
         except Exception as e:
+            db.log("captcha", "warn", f"CAPTCHA handling error: {str(e)[:100]}")
             raise ManualAction("blocked", f"CAPTCHA detection/solving failed: {str(e)[:100]}")
 
     def _solve_hcaptcha(self, page):
