@@ -7,12 +7,12 @@ const STATUS = {
   queued:         { label: 'Queued',       color: 'var(--progress)',  hint: 'Waiting for the agent' },
   tailoring:      { label: 'Tailoring CV', color: 'var(--progress)',  hint: 'Building the one-page résumé' },
   applying:       { label: 'Applying…',    color: 'var(--progress)',  hint: 'Filling the form in the browser' },
-  login_required: { label: 'Sign-in needed', color: '#FF9800',        hint: 'The portal wants you to sign in once (Settings → Accounts), then Retry' },
+  login_required: { label: 'Sign-in needed', color: 'var(--login)',   hint: 'The portal wants you to sign in once (Settings → Accounts), then Retry' },
   needs_manual:   { label: 'Needs you',    color: 'var(--manual)',    hint: 'Questions to answer, or a portal that needs your own account' },
   blocked:        { label: 'Blocked',      color: 'var(--blocked)',   hint: 'CAPTCHA / closed posting — open it to finish yourself' },
   failed:         { label: 'Error',        color: 'var(--failed)',    hint: 'Automation failed after retries' },
   submitted:      { label: 'Submitted ✓',  color: 'var(--submitted)', hint: 'The portal confirmed the application' },
-  skipped:        { label: 'Skipped',      color: 'var(--skipped)',   hint: 'You chose not to apply' },
+  skipped:        { label: 'Skipped',      color: 'var(--skipped-fg)', hint: 'You chose not to apply' },
 };
 const ACTIVE = ['queued', 'tailoring', 'applying'];
 const DONE = ['submitted', 'skipped'];
@@ -70,6 +70,28 @@ function toast(msg, kind = '') {
 
 function safe(fn) {
   return (...args) => Promise.resolve().then(() => fn(...args)).catch(err => toast(esc(err.message), 'err'));
+}
+
+/* Light / dark theme. The <head> script applies the saved choice before the first paint; this keeps the button in sync. */
+const THEME_KEY = 'jobradar.theme';
+
+function applyTheme(theme) {
+  const light = theme === 'light';
+  if (light) document.documentElement.dataset.theme = 'light';
+  else delete document.documentElement.dataset.theme;
+  const button = $('#themeToggle');
+  if (button) {
+    button.textContent = light ? '🌙' : '☀️';
+    button.title = `Switch to ${light ? 'dark' : 'light'} theme`;
+    button.setAttribute('aria-label', button.title);
+    button.setAttribute('aria-pressed', String(light));
+  }
+}
+
+function toggleTheme() {
+  const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+  try { localStorage.setItem(THEME_KEY, next); } catch { /* storage blocked: applies to this page only */ }
+  applyTheme(next);
 }
 
 /* Minimal, safe markdown: escapes everything first, then adds bold/italics/code/links/lists.
