@@ -494,6 +494,7 @@ class JobDescriptionAnalyzer:
             "languages": [],
             "frameworks": [],
             "tools": [],
+            "databases": [],
             "domains": [],
         }
         
@@ -536,19 +537,19 @@ def generate_tailored_profile(
     profiles = {
         "backend": (
             "Software Development Engineer at Amadeus building production backend APIs and microservices. "
-            "Expert in {lang_stack} with {frameworks_stack} microservices handling {scale}. "
+            "Experienced in {lang_stack} with {frameworks_stack} microservices. "
             "Optimized API latency from 5s to 150ms, designed fault-tolerant services with {reliability}, "
             "and built event-driven pipelines. {tech_stack}"
         ),
         "java": (
             "Software Development Engineer with Java/Spring Boot expertise at Amadeus. "
-            "Built {frameworks_stack} microservices with {scale} REST APIs. "
-            "Expert in {lang_stack}, {tech_stack}. "
+            "Built {frameworks_stack} microservices and REST APIs. "
+            "Experienced in {lang_stack}, {tech_stack}. "
             "Optimized latency and designed resilient, fault-tolerant systems."
         ),
         "reliability": (
             "SRE-focused Software Development Engineer at Amadeus building reliable distributed systems. "
-            "Expert in {lang_stack}, Kubernetes orchestration, and production observability. "
+            "Experienced in {lang_stack}, Kubernetes orchestration, and production observability. "
             "Reduced manual monitoring by 80% with {reliability}. {tech_stack}"
         ),
         "frontend": (
@@ -563,7 +564,7 @@ def generate_tailored_profile(
         ),
         "data": (
             "Data-focused Software Development Engineer at Amadeus building event-driven pipelines. "
-            "Expert in {lang_stack} and {frameworks_stack}. "
+            "Experienced in {lang_stack} and {frameworks_stack}. "
             "Built financial incident detection with Kafka pipelines and automated 100+ SLA-based alerts. {tech_stack}"
         ),
     }
@@ -588,7 +589,7 @@ def generate_tailored_profile(
     scale = "10K+ requests/second" if has_scale else "thousands of requests"
     
     reliability = (
-        "circuit breakers, retries, and observability"
+        "Splunk observability and 100+ SLA-based alerts"
         if "reliability" in jd_keywords.get("domains", [])
         else "fault-tolerant patterns"
     )
@@ -629,7 +630,13 @@ def reorder_skills_for_jd(
     
     def prioritize(base_list, jd_list):
         """Move items from base_list that appear in jd_list to the front."""
-        jd_set = set(item.lower() for item in jd_list)
+        aliases = {"golang": "go", "js": "javascript", "ts": "typescript", "c plus plus": "c++",
+                   "spring": "spring boot", "react": "react.js", "k8s": "kubernetes"}
+        jd_set = set()
+        for item in jd_list:
+            key = item.lower()
+            jd_set.add(key)
+            jd_set.add(aliases.get(key, key))
         prioritized = []
         remaining = []
         
