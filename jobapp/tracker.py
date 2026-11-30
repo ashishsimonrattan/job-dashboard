@@ -73,6 +73,8 @@ def record(job, status, confirmation=None, comments=None):
         args += ["--confirmation", confirmation[:500]]
     if comments:
         args += ["--comments", comments[:500]]
+    # "--key=value" keeps values starting with "-" from being parsed as flags.
+    args = args[:2] + [f"{args[i]}={args[i + 1]}" for i in range(2, len(args), 2)]
     with _lock:
         result = subprocess.run(args, cwd=script.parent, capture_output=True, text=True, timeout=120)
     if result.returncode != 0:

@@ -4,6 +4,7 @@
   "poll_enabled": true,
   "poll_seconds": 300,
   "auto_submit": true,
+  "max_open_tabs": 8,
   "max_experience_years": 2,
   "browser_channel": "msedge",
   "tectonic": "C:\\Users\\asimonrattan\\.copilot\\session-state\\7c507d53-93a9-47bb-944c-baed3616668b\\files\\tectonic\\tectonic.exe",
@@ -32,7 +33,37 @@
       "zscaler",
       "razorpaysoftwareprivatelimited",
       "hackerrank",
-      "inmobi"
+      "inmobi",
+      "newrelic",
+      "sumologic",
+      "netskope",
+      "arcesiumllc",
+      "towerresearchcapital",
+      "imc",
+      "agoda",
+      "toast",
+      "purestorage",
+      "bitgo",
+      "yugabyte",
+      "singlestore",
+      "fivetran",
+      "payoneer",
+      "tide",
+      "smartsheet",
+      "pingidentity",
+      "cloudsek",
+      "highradius",
+      "glance",
+      "sigmoid",
+      "celonis",
+      "harnessinc",
+      "6sense",
+      "appviewx",
+      "squarepointcapital",
+      "commvault",
+      "chargepoint",
+      "turing",
+      "zetaglobal"
     ],
     "lever": [
       "cred",
@@ -40,7 +71,14 @@
       "zeta",
       "paytm",
       "spotify",
-      "fampay"
+      "fampay",
+      "mindtickle",
+      "gohighlevel",
+      "hevodata",
+      "coupa",
+      "nium",
+      "veeva",
+      "saviynt"
     ],
     "ashby": [
       "notion",
@@ -48,7 +86,275 @@
       "sarvam",
       "atlan",
       "clickhouse",
-      "snowflake"
+      "snowflake",
+      "kong",
+      "composio",
+      "plane",
+      "skyflow",
+      "uipath"
+    ],
+    "smartrecruiters": [
+      "BoschGroup",
+      "ServiceNow",
+      "NielsenIQ",
+      "Experian",
+      "Continental",
+      "Endava",
+      "Ubisoft2",
+      "Freshworks"
+    ],
+    "workday": [
+      {
+        "company": "Adobe",
+        "host": "adobe.wd5.myworkdayjobs.com",
+        "tenant": "adobe",
+        "site": "external_experienced"
+      },
+      {
+        "company": "Salesforce",
+        "host": "salesforce.wd12.myworkdayjobs.com",
+        "tenant": "salesforce",
+        "site": "External_Career_Site"
+      },
+      {
+        "company": "NVIDIA",
+        "host": "nvidia.wd5.myworkdayjobs.com",
+        "tenant": "nvidia",
+        "site": "NVIDIAExternalCareerSite"
+      },
+      {
+        "company": "PayPal",
+        "host": "paypal.wd1.myworkdayjobs.com",
+        "tenant": "paypal",
+        "site": "jobs"
+      },
+      {
+        "company": "Walmart Global Tech",
+        "host": "walmart.wd504.myworkdayjobs.com",
+        "tenant": "walmart",
+        "site": "WalmartExternal"
+      },
+      {
+        "company": "Intel",
+        "host": "intel.wd1.myworkdayjobs.com",
+        "tenant": "intel",
+        "site": "External"
+      },
+      {
+        "company": "Mastercard",
+        "host": "mastercard.wd1.myworkdayjobs.com",
+        "tenant": "mastercard",
+        "site": "CorporateCareers"
+      },
+      {
+        "company": "Target",
+        "host": "target.wd5.myworkdayjobs.com",
+        "tenant": "target",
+        "site": "targetcareers"
+      },
+      {
+        "company": "Workday",
+        "host": "workday.wd5.myworkdayjobs.com",
+        "tenant": "workday",
+        "site": "Workday"
+      },
+      {
+        "company": "Broadcom",
+        "host": "broadcom.wd1.myworkdayjobs.com",
+        "tenant": "broadcom",
+        "site": "External_Career"
+      },
+      {
+        "company": "Micron",
+        "host": "micron.wd1.myworkdayjobs.com",
+        "tenant": "micron",
+        "site": "External"
+      },
+      {
+        "company": "HP",
+        "host": "hp.wd5.myworkdayjobs.com",
+        "tenant": "hp",
+        "site": "ExternalCareerSite"
+      },
+      {
+        "company": "Cisco",
+        "host": "cisco.wd5.myworkdayjobs.com",
+        "tenant": "cisco",
+        "site": "Cisco_Careers"
+      },
+      {
+        "company": "Hewlett Packard Enterprise",
+        "host": "hpe.wd5.myworkdayjobs.com",
+        "tenant": "hpe",
+        "site": "Jobsathpe"
+      },
+      {
+        "company": "Visa",
+        "host": "visa.wd5.myworkdayjobs.com",
+        "tenant": "visa",
+        "site": "Visa"
+      },
+      {
+        "company": "Cadence",
+        "host": "cadence.wd1.myworkdayjobs.com",
+        "tenant": "cadence",
+        "site": "External_Careers"
+      },
+      {
+        "company": "Analog Devices",
+        "host": "analogdevices.wd1.myworkdayjobs.com",
+        "tenant": "analogdevices",
+        "site": "External"
+      },
+      {
+        "company": "Marvell",
+        "host": "marvell.wd1.myworkdayjobs.com",
+        "tenant": "marvell",
+        "site": "MarvellCareers"
+      },
+      {
+        "company": "KLA",
+        "host": "kla.wd1.myworkdayjobs.com",
+        "tenant": "kla",
+        "site": "Search"
+      },
+      {
+        "company": "Applied Materials",
+        "host": "amat.wd1.myworkdayjobs.com",
+        "tenant": "amat",
+        "site": "External"
+      },
+      {
+        "company": "CrowdStrike",
+        "host": "crowdstrike.wd5.myworkdayjobs.com",
+        "tenant": "crowdstrike",
+        "site": "crowdstrikecareers"
+      },
+      {
+        "company": "Zebra Technologies",
+        "host": "zebra.wd501.myworkdayjobs.com",
+        "tenant": "zebra",
+        "site": "Zebra_careers"
+      },
+      {
+        "company": "Sprinklr",
+        "host": "sprinklr.wd1.myworkdayjobs.com",
+        "tenant": "sprinklr",
+        "site": "careers"
+      },
+      {
+        "company": "Motorola Solutions",
+        "host": "motorolasolutions.wd5.myworkdayjobs.com",
+        "tenant": "motorolasolutions",
+        "site": "Careers"
+      },
+      {
+        "company": "Philips",
+        "host": "philips.wd3.myworkdayjobs.com",
+        "tenant": "philips",
+        "site": "jobs-and-careers"
+      },
+      {
+        "company": "GE HealthCare",
+        "host": "gehc.wd5.myworkdayjobs.com",
+        "tenant": "gehc",
+        "site": "GEHC_ExternalSite"
+      },
+      {
+        "company": "Medtronic",
+        "host": "medtronic.wd1.myworkdayjobs.com",
+        "tenant": "medtronic",
+        "site": "MedtronicCareers"
+      },
+      {
+        "company": "Thomson Reuters",
+        "host": "thomsonreuters.wd5.myworkdayjobs.com",
+        "tenant": "thomsonreuters",
+        "site": "External_Career_Site"
+      },
+      {
+        "company": "LSEG",
+        "host": "lseg.wd3.myworkdayjobs.com",
+        "tenant": "lseg",
+        "site": "Careers"
+      },
+      {
+        "company": "Nasdaq",
+        "host": "nasdaq.wd1.myworkdayjobs.com",
+        "tenant": "nasdaq",
+        "site": "Global_External_Site"
+      },
+      {
+        "company": "Citi",
+        "host": "citi.wd5.myworkdayjobs.com",
+        "tenant": "citi",
+        "site": "2"
+      },
+      {
+        "company": "Deutsche Bank",
+        "host": "db.wd3.myworkdayjobs.com",
+        "tenant": "db",
+        "site": "DBWebSite"
+      },
+      {
+        "company": "Barclays",
+        "host": "barclays.wd3.myworkdayjobs.com",
+        "tenant": "barclays",
+        "site": "External_Career_Site_Barclays"
+      },
+      {
+        "company": "BlackRock",
+        "host": "blackrock.wd1.myworkdayjobs.com",
+        "tenant": "blackrock",
+        "site": "BlackRock_Professional"
+      },
+      {
+        "company": "Northern Trust",
+        "host": "ntrs.wd1.myworkdayjobs.com",
+        "tenant": "ntrs",
+        "site": "northerntrust"
+      },
+      {
+        "company": "Equifax",
+        "host": "equifax.wd5.myworkdayjobs.com",
+        "tenant": "equifax",
+        "site": "External"
+      },
+      {
+        "company": "Caterpillar",
+        "host": "cat.wd5.myworkdayjobs.com",
+        "tenant": "cat",
+        "site": "CaterpillarCareers"
+      }
     ]
+  },
+  "aggregators": {
+    "linkedin": true,
+    "naukri": true,
+    "yc": true,
+    "hirist": true,
+    "indeed": true,
+    "remotive": true,
+    "himalayas": true,
+    "remoteok": true,
+    "jobicy": true,
+    "weworkremotely": true
+  },
+  "aggregator_queries": [
+    "software engineer",
+    "software developer",
+    "sde",
+    "backend engineer",
+    "full stack developer",
+    "ai engineer",
+    "machine learning engineer",
+    "platform engineer"
+  ],
+  "aggregator_queries_per_scan": 3,
+  "agent": {
+    "paused": true
+  },
+  "linkedin": {
+    "enabled": false
   }
 }

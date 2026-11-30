@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Job Radar — Ashish</title>
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/static/styles.css">
 </head>
 <body>
@@ -12,88 +13,404 @@
     <span class="logo">◎</span>
     <div>
       <h1>Job Radar</h1>
-      <p class="sub">India · SDE-1 / new-grad / 0–2 yrs · Google, Microsoft, Amazon + 30 company boards</p>
+      <p class="sub">India · SDE-1 / new-grad / 0–2 yrs · company career sites, Workday big tech, startups, LinkedIn, Naukri, YC, remote</p>
     </div>
   </div>
+  <nav class="tabs" id="tabs">
+    <a href="#jobs" data-view="jobs" class="tab active">Jobs <b id="tabJobsCount"></b></a>
+    <a href="#agent" data-view="agent" class="tab">Agent <b id="tabAgentBadge"></b></a>
+    <a href="#outreach" data-view="outreach" class="tab">Outreach <b id="tabOutreachBadge"></b></a>
+    <a href="#referrals" data-view="referrals" class="tab" title="LinkedIn referral requests">Referrals <b id="tabRefBadge"></b></a>
+    <a href="#prep" data-view="prep" class="tab">Interview prep <b id="tabPrepBadge"></b></a>
+    <a href="#settings" data-view="settings" class="tab">Settings</a>
+  </nav>
   <div class="controls">
-    <button id="refreshBtn" class="btn primary" title="Scan every career site now">
-      <span class="spin" hidden></span><span class="label">↻ Refresh now</span>
+    <button id="refreshBtn" class="btn primary" title="Scan every source now">
+      <span class="spin" hidden></span><span class="label">↻ Refresh</span>
     </button>
-    <label class="toggle" title="Scan automatically in the background">
-      <input type="checkbox" id="pollToggle"> Auto-scan every
-      <select id="pollInterval">
-        <option value="30">30 s</option><option value="60">1 min</option>
-        <option value="120">2 min</option><option value="300">5 min</option>
-      </select>
-    </label>
-    <label class="toggle" title="When off, forms are pre-filled and you press Submit yourself">
-      <input type="checkbox" id="autoSubmit"> Auto-submit after Apply
-    </label>
-    <button id="notifyBtn" class="btn ghost" title="Desktop alerts for new openings">🔔 Alerts</button>
+    <button id="notifyBtn" class="btn ghost" title="Desktop alerts for new openings">🔔</button>
+    <button id="chatToggle" class="btn assistant-btn" title="Ask the assistant anything about your job search">💬 Assistant</button>
   </div>
 </header>
 
 <section class="statusline">
   <span id="scanState">Loading…</span>
-  <span id="queueState"></span>
-</section>
-
-<section class="legend" id="legend"></section>
-
-<section class="login-portals" id="loginPortals" hidden>
-  <h3>🔐 Login Required for Portals</h3>
-  <div class="portal-list" id="portalList"></div>
-</section>
-
-<section class="toolbar">
-  <input id="search" type="search" placeholder="Search company, title, location…">
-  <select id="sourceFilter"><option value="">All sources</option></select>
-  <select id="fitFilter">
-    <option value="">Any fit</option>
-    <option value="entry">Entry / new grad</option>
-    <option value="match">≤ 2 yrs stated</option>
-    <option value="unknown">Experience not stated</option>
-    <option value="stretch">Stretch (level II)</option>
-    <option value="tracked">From tracker</option>
-  </select>
-  <label class="toggle"><input type="checkbox" id="hideDone" checked> Hide submitted / skipped</label>
   <span class="spacer"></span>
-  <button id="selectNew" class="btn ghost">Select all new</button>
-  <button id="applySelected" class="btn apply" disabled>Apply to selected (0)</button>
+  <span id="agentPill" class="agent-pill">Agent…</span>
+  <select id="agentMode" title="Manual: only jobs you queue · Continuous: also picks strong matches until you stop · Autopilot: batches with a cooldown">
+    <option value="manual">Manual</option><option value="continuous">Continuous</option><option value="autopilot">Autopilot</option>
+  </select>
+  <button id="agentToggle" class="btn small apply">▶ Start</button>
 </section>
 
-<main class="layout">
-  <section class="tablewrap">
-    <table id="jobs">
-      <thead>
-      <tr>
-        <th><input type="checkbox" id="selectAll" title="Select all visible"></th>
-        <th data-sort="status">Status</th>
-        <th data-sort="company">Company</th>
-        <th data-sort="title">Role</th>
-        <th data-sort="location">Location</th>
-        <th data-sort="fit">Fit</th>
-        <th data-sort="first_seen">Seen</th>
-        <th>Actions</th>
-      </tr>
-      </thead>
-      <tbody></tbody>
-    </table>
-    <p id="empty" class="empty" hidden>No openings match the filters.</p>
-  </section>
+<div id="signinBanner" class="signin-banner global" hidden>
+  <span id="signinText"></span>
+  <button id="signinDone" class="btn small">Done</button>
+</div>
 
-  <aside class="side">
-    <div class="card">
-      <h3>Activity</h3>
-      <ul id="activity" class="activity"></ul>
-    </div>
-    <div class="card">
-      <h3>Sources (last scan)</h3>
-      <ul id="sources" class="sources"></ul>
-    </div>
-  </aside>
+<!-- ============================== JOBS ============================== -->
+<main id="view-jobs" class="view">
+  <section class="legend" id="legend"></section>
+  <section class="toolbar">
+    <input id="search" type="search" placeholder="Search company, title, location, skill…">
+    <select id="sourceFilter"><option value="">All sources</option></select>
+    <select id="fitFilter">
+      <option value="">Any level</option>
+      <option value="entry">Entry / new grad</option>
+      <option value="match">≤ 2 yrs stated</option>
+      <option value="unknown">Experience not stated</option>
+      <option value="stretch">Stretch (level II)</option>
+      <option value="tracked">From tracker</option>
+    </select>
+    <select id="scoreFilter" title="Match score from your verified résumé">
+      <option value="">Any score</option><option value="50">Score ≥ 50</option><option value="65">Score ≥ 65</option>
+      <option value="75">Score ≥ 75</option><option value="85">Score ≥ 85</option>
+    </select>
+    <select id="modeFilter" title="How the agent can apply">
+      <option value="">Any apply method</option><option value="auto">Agent can apply</option>
+      <option value="maybe">Via aggregator</option><option value="manual">Needs your sign-in</option>
+    </select>
+    <select id="ctcFilter" title="Pay (CTC) stated in the posting, in lakhs per annum. Most postings don't state pay; those are kept unless you pick a 'stated only' option.">
+      <option value="">Any CTC</option>
+      <optgroup label="Hide stated pay below (keeps undisclosed)">
+        <option value="8">CTC ≥ 8 LPA</option><option value="10">CTC ≥ 10 LPA</option><option value="12" selected>CTC ≥ 12 LPA</option>
+        <option value="15">CTC ≥ 15 LPA</option><option value="20">CTC ≥ 20 LPA</option><option value="25">CTC ≥ 25 LPA</option>
+        <option value="30">CTC ≥ 30 LPA</option>
+      </optgroup>
+      <optgroup label="Only postings that state pay">
+        <option value="s0">Pay stated (any)</option><option value="s12">Stated ≥ 12 LPA</option><option value="s20">Stated ≥ 20 LPA</option>
+      </optgroup>
+    </select>
+    <label class="toggle"><input type="checkbox" id="hideDone" checked> Hide submitted / skipped</label>
+    <button id="clearFilters" class="btn ghost small">Clear filters</button>
+    <span id="resultCount" class="muted"></span>
+    <span class="spacer"></span>
+    <button id="retryLogin" class="btn small warn" hidden>Retry sign-in jobs</button>
+    <button id="selectNew" class="btn ghost">Select visible new</button>
+    <button id="applySelected" class="btn apply" disabled>Apply to selected (0)</button>
+  </section>
+  <div class="layout">
+    <section class="tablewrap">
+      <table id="jobs">
+        <thead>
+        <tr>
+          <th><input type="checkbox" id="selectAll" title="Select all visible"></th>
+          <th data-sort="status">Status</th>
+          <th data-sort="match_score">Score</th>
+          <th data-sort="company">Company</th>
+          <th data-sort="title">Role</th>
+          <th data-sort="location">Location</th>
+          <th data-sort="ctc" title="Pay stated in the posting (₹ lakhs per annum)">CTC</th>
+          <th data-sort="first_seen">Seen</th>
+          <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <p id="empty" class="empty" hidden>No openings match the filters.</p>
+      <div class="more"><button id="showMore" class="btn ghost" hidden>Show more</button></div>
+    </section>
+    <aside class="side">
+      <div class="card">
+        <h3>Activity</h3>
+        <ul id="activity" class="activity"></ul>
+      </div>
+      <div class="card">
+        <h3>Sources (last scan)</h3>
+        <ul id="sources" class="sources"></ul>
+      </div>
+    </aside>
+  </div>
 </main>
 
+<!-- ============================== AGENT ============================== -->
+<main id="view-agent" class="view" hidden>
+  <div class="grid2">
+    <section class="card big">
+      <h3>Application agent</h3>
+      <div id="agentHero" class="hero"></div>
+      <div class="row">
+        <button class="btn apply" data-start="continuous" title="Applies continuously, picking strong matches, until you press Stop">▶ Run continuously</button>
+        <button class="btn primary" data-start="autopilot" title="Applies in batches with a cooldown between them">⏱ Autopilot</button>
+        <button class="btn" data-start="manual" title="Only applies to jobs you queue">Manual only</button>
+        <button id="agentStop" class="btn warn">⏸ Stop</button>
+        <button id="agentClear" class="btn ghost">Clear queue</button>
+      </div>
+      <p class="muted small">Every attempt uses one tab and closes it afterwards. Jobs it can't finish move to <b>Needs you</b>
+        with the exact questions, a screenshot and your tailored résumé. Answer once and the answer is reused everywhere.
+        Sign-in portals (Workday, Google, Amazon, …) never get a tab automatically: the résumé is prepared for you instead.</p>
+    </section>
+    <section class="card">
+      <h3>Pacing &amp; intelligence</h3>
+      <form id="agentForm" class="form">
+        <label>Batch size <input type="number" name="batch_size" min="1" max="200"></label>
+        <label>Cooldown between autopilot batches (min) <input type="number" name="cooldown_minutes" min="0" max="1440"></label>
+        <label>Auto-pick jobs scoring at least <input type="number" name="min_score" min="0" max="100"></label>
+        <label class="check"><input type="checkbox" name="auto_queue"> Auto-pick strong matches (Continuous / Autopilot)</label>
+        <label class="check"><input type="checkbox" name="prepare_manual"> Also prepare résumés for sign-in portals</label>
+        <label class="check"><input type="checkbox" name="use_ai_answers"> Let AI answer unknown questions from my verified facts</label>
+        <label>Time budget per application (s) <input type="number" name="job_timeout_seconds" min="60" max="900"></label>
+        <label>Attempts before giving up <input type="number" name="max_attempts" min="1" max="5"></label>
+        <label>Tabs I can keep open via “Open” <input type="number" name="assist_tabs" min="1" max="10"></label>
+        <label class="check"><input type="checkbox" name="auto_submit"> Submit automatically when every required field is answered</label>
+        <label>Skip jobs whose <b>stated</b> CTC is below (LPA; undisclosed pay is still applied to; 0 = off)
+          <input type="number" name="min_ctc_lpa" min="0" max="500"></label>
+        <label class="check"><input type="checkbox" name="easy_apply"> Apply with LinkedIn Easy Apply (needs LinkedIn signed in via Accounts)</label>
+        <label>LinkedIn Easy Apply applications per day (at most) <input type="number" name="easy_apply_daily" min="0" max="150"></label>
+        <button class="btn primary" type="submit">Save</button>
+      </form>
+    </section>
+  </div>
+  <div class="grid2">
+    <section class="card">
+      <h3>Queue <span id="queueCount" class="muted"></span></h3>
+      <ul id="queueList" class="list"></ul>
+    </section>
+    <section class="card">
+      <h3>Answer bank <span class="muted small">(reused in every application)</span></h3>
+      <form id="answerForm" class="inline-form">
+        <input name="question" placeholder="Question, e.g. Notice period" required>
+        <input name="answer" placeholder="Your answer" required>
+        <button class="btn small primary">Add</button>
+      </form>
+      <input id="answerSearch" type="search" placeholder="Filter answers…">
+      <ul id="answerList" class="list answers"></ul>
+    </section>
+  </div>
+</main>
+
+<!-- ============================== OUTREACH ============================== -->
+<main id="view-outreach" class="view" hidden>
+  <section class="card">
+    <h3>Cold email to founders</h3>
+    <div id="outreachStatus" class="muted"></div>
+    <form id="discoverForm" class="inline-form">
+      <label>Find founders at <input type="number" name="limit" value="10" min="1" max="60"> YC startups hiring in India</label>
+      <input name="query" placeholder="Optional keyword (e.g. fintech, AI, devtools)">
+      <button class="btn primary">🔎 Find founders</button>
+      <button type="button" id="checkReplies" class="btn ghost">Check replies</button>
+    </form>
+    <p class="muted small">Every email is drafted from your verified résumé only, attaches a résumé tailored to that company, and is
+      sent <b>only when you press “Approve &amp; send”</b> on it. Emails are paced (daily cap + minimum gap) to protect your Gmail.</p>
+  </section>
+  <div class="grid2 wide-left">
+    <section class="card">
+      <h3>Contacts <span id="contactCount" class="muted"></span></h3>
+      <input id="contactSearch" type="search" placeholder="Filter by company or person…">
+      <div class="tablewrap small-table">
+        <table id="contacts">
+          <thead><tr><th>Company</th><th>Person</th><th>Email</th><th>Status</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="card">
+      <h3>Emails</h3>
+      <select id="emailFilter"><option value="">All</option><option value="draft">Drafts</option><option value="sent">Sent</option>
+        <option value="replied">Replied</option><option value="failed">Failed / bounced</option></select>
+      <ul id="emailList" class="list emails"></ul>
+    </section>
+  </div>
+</main>
+
+<!-- ============================== REFERRALS (LinkedIn) ============================== -->
+<main id="view-referrals" class="view" hidden>
+  <section class="card">
+    <h3>LinkedIn referrals</h3>
+    <div id="liStatus" class="li-status muted">Loading…</div>
+    <div class="row">
+      <button id="liToggle" class="btn">…</button>
+      <button id="liCheck" class="btn ghost" title="Look for accepted invitations and replies at the next opportunity">↻ Check accepted invites &amp; replies</button>
+      <button id="liSignin" class="btn ghost" title="Opens LinkedIn in the automation profile so you can sign in once">Sign in to LinkedIn</button>
+      <button id="liSelftest" class="btn ghost" title="Opens your connections, inbox, a company, a people search and one profile and reports what it could read. Clicks nothing, sends nothing.">🧪 Test LinkedIn reading</button>
+    </div>
+    <div id="liSelftestReport" class="small"></div>
+    <form id="liFindForm" class="inline-form">
+      <select id="liJob" title="Jobs you applied to come first, then your strongest matches"></select>
+      <button class="btn primary">🔎 Find people who could refer me</button>
+    </form>
+    <p class="muted small">For each job it finds a few people at the company (Thapar / BITS alumni and ex-Amadeus first, then engineers,
+      managers and one recruiter). <b>You pick whom to invite</b>; connection requests go out without a note. When someone accepts,
+      a personal referral message in your template is drafted here and is sent <b>only after you approve it</b>. Everything runs at a
+      human pace within daily limits and active hours, in one browser tab that closes afterwards. LinkedIn's terms don't allow
+      automation, so keep the limits modest.</p>
+  </section>
+  <section class="card">
+    <h3>Messages to approve <span id="liDraftCount" class="muted"></span></h3>
+    <div id="liDrafts" class="li-drafts"></div>
+  </section>
+  <section class="card">
+    <h3>People to invite</h3>
+    <div id="liCampaigns" class="li-campaigns"></div>
+  </section>
+  <section class="card">
+    <h3>Pipeline</h3>
+    <div id="liFilters" class="chips"></div>
+    <div class="tablewrap small-table">
+      <table id="liPeople">
+        <thead><tr><th>Person</th><th>Company · job</th><th>Status</th><th>When</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+  <section class="card">
+    <details id="liSettings">
+      <summary><b>Message template, highlights &amp; limits</b></summary>
+      <form id="liForm" class="form">
+        <label>Intro line <input name="intro" placeholder="I am Ashish, currently working as an SDE at Amadeus."></label>
+        <label>Your highlights, one per line (the 3 most relevant to each JD go into the message, mixed with trimmed résumé bullets)
+          <textarea name="highlights" rows="4"></textarea></label>
+        <label>Message template <textarea name="template" rows="18" class="mono"></textarea></label>
+        <div id="liPlaceholders" class="muted small"></div>
+        <div class="row"><button type="button" id="liTplReset" class="btn ghost small">Reset to the default template</button></div>
+        <div class="grid-fields">
+          <label>People suggested per job <input type="number" name="per_job" min="1" max="15"></label>
+          <label>Invites per day <input type="number" name="daily_invites" min="0" max="40"></label>
+          <label>Invites per week <input type="number" name="weekly_invites" min="0" max="150"></label>
+          <label>Messages per day <input type="number" name="daily_messages" min="0" max="80"></label>
+          <label>Searches per day <input type="number" name="daily_searches" min="0" max="60"></label>
+          <label>Min gap between invites/messages (s) <input type="number" name="min_gap_seconds" min="20" max="3600"></label>
+          <label>Active from (hour) <input type="number" name="active_from" min="0" max="23"></label>
+          <label>Active until (hour) <input type="number" name="active_to" min="1" max="24"></label>
+          <label>Check for accepts/replies every (min) <input type="number" name="check_minutes" min="15" max="1440"></label>
+          <label>Draft a follow-up after (days, 0 = never) <input type="number" name="followup_days" min="0" max="60"></label>
+          <label>Auto-search referrers for applied jobs scoring ≥ <input type="number" name="auto_find_min_score" min="0" max="100"></label>
+        </div>
+        <label class="check"><input type="checkbox" name="auto_find"> After the agent applies to a strong match, look for referrers automatically (you still approve every invite)</label>
+        <button class="btn primary">Save</button>
+      </form>
+    </details>
+  </section>
+</main>
+
+<!-- ============================== INTERVIEW PREP ============================== -->
+<main id="view-prep" class="view" hidden>
+  <section class="toolbar">
+    <select id="prepCompany"><option value="">All companies</option></select>
+    <span id="prepLevels" class="chips"></span>
+    <select id="prepSource"><option value="">All sources</option></select>
+    <input id="prepSearch" type="search" placeholder="Search rounds, topics, questions…">
+    <label class="toggle"><input type="checkbox" id="prepNew"> Only new since my last visit</label>
+    <span class="spacer"></span>
+    <span id="prepCount" class="muted"></span>
+    <button id="prepRefresh" class="btn ghost small">↻ Fetch new experiences</button>
+  </section>
+  <section id="prepList" class="cards"></section>
+  <div class="more"><button id="prepMore" class="btn ghost" hidden>Load more</button></div>
+</main>
+
+<!-- ============================== SETTINGS ============================== -->
+<main id="view-settings" class="view" hidden>
+  <div class="grid2">
+    <section class="card">
+      <h3>AI provider</h3>
+      <p class="muted small">Powers the assistant, answers to unusual application questions (from your verified résumé only) and email
+        drafts. Everything still works without it, just less smartly. GitHub Models was retired in July 2026; Google Gemini
+        has a free tier.</p>
+      <form id="llmForm" class="form">
+        <label>Provider <select name="provider" id="llmProvider"></select></label>
+        <label>Model <input name="model" id="llmModel" placeholder="auto (picks a fast model)" list="llmModels"></label>
+        <datalist id="llmModels"></datalist>
+        <label>Endpoint (custom only) <input name="base_url" placeholder="https://…/v1"></label>
+        <label>Requests per minute <input type="number" name="rpm" min="1" max="600"></label>
+        <button class="btn primary" type="submit">Save</button>
+      </form>
+      <form id="llmKeyForm" class="inline-form">
+        <input type="password" name="api_key" placeholder="Paste API key (stored encrypted)" autocomplete="off">
+        <button class="btn small primary">Save key</button>
+        <button type="button" id="llmTest" class="btn small">Test</button>
+        <a id="llmKeyLink" target="_blank" rel="noopener" class="small">Get a key ↗</a>
+      </form>
+      <div id="llmStatus" class="muted small"></div>
+    </section>
+    <section class="card">
+      <h3>Email (Gmail)</h3>
+      <p class="muted small">Use a Gmail <b>App Password</b> (Google Account → Security → 2-Step Verification → App passwords),
+        not your normal password. It is stored encrypted for your Windows user only.</p>
+      <form id="emailForm" class="form">
+        <label>Gmail address <input name="address" type="email" placeholder="you@gmail.com"></label>
+        <label>Sender name <input name="from_name" placeholder="Ashish Simon Rattan"></label>
+        <label>Max emails per 24 h <input type="number" name="daily_cap" min="1" max="500"></label>
+        <label>Minimum gap between emails (s) <input type="number" name="min_gap_seconds" min="0" max="3600"></label>
+        <label>Signature (optional) <textarea name="signature" rows="2"></textarea></label>
+        <button class="btn primary" type="submit">Save</button>
+      </form>
+      <form id="emailPassForm" class="inline-form">
+        <input type="password" name="password" placeholder="Gmail App Password" autocomplete="off">
+        <button class="btn small primary">Save password</button>
+        <button type="button" id="emailTest" class="btn small">Test</button>
+      </form>
+      <div id="emailStatus" class="muted small"></div>
+      <form id="outreachForm" class="form">
+        <label class="check"><input type="checkbox" name="hiring_only"> Only startups that are hiring</label>
+        <label class="check"><input type="checkbox" name="include_remote"> Also remote-first startups (mostly US-based)</label>
+        <label>Max startup team size (0 = any) <input type="number" name="max_team_size" min="0" max="100000"></label>
+        <label class="check"><input type="checkbox" name="allow_guess"> Allow guessed addresses (first@company.com) — may bounce</label>
+        <button class="btn small" type="submit">Save outreach options</button>
+      </form>
+    </section>
+  </div>
+  <div class="grid2">
+    <section class="card">
+      <h3>Application profile</h3>
+      <p class="muted small">What the agent types into application forms (from <code>profile.json</code>). Put your
+        <b>application email</b> here; LinkedIn outreach uses whichever LinkedIn account is signed in (Accounts below).</p>
+      <form id="profileForm" class="form grid-fields">
+        <label>Application email <input name="email" type="email" required></label>
+        <label>Phone <input name="phone"></label>
+        <label>Location <input name="location"></label>
+        <label>Current company <input name="current_company"></label>
+        <label>Current title <input name="current_title"></label>
+        <label>Years of experience <input name="years_experience" placeholder="1.5"></label>
+        <label>Notice period <input name="notice_period"></label>
+        <label>Current CTC <input name="current_ctc" placeholder="12.62 LPA"></label>
+        <label>Expected CTC <input name="expected_ctc" placeholder="18-25 LPA"></label>
+        <label>LinkedIn <input name="linkedin" placeholder="https://www.linkedin.com/in/…"></label>
+        <label>GitHub <input name="github"></label>
+        <label>Website <input name="website"></label>
+        <button class="btn primary">Save profile</button>
+      </form>
+    </section>
+    <section class="card">
+      <h3>Accounts (automation browser)</h3>
+      <ul id="accounts" class="accounts"></ul>
+      <p id="accountsMeta" class="muted tiny"></p>
+    </section>
+  </div>
+  <div class="grid2">
+    <section class="card">
+      <h3>Scanning</h3>
+      <form id="scanForm" class="form">
+        <label class="check"><input type="checkbox" name="poll_enabled"> Scan automatically</label>
+        <label>Every <select name="poll_seconds"><option value="120">2 min</option><option value="300">5 min</option>
+          <option value="600">10 min</option><option value="1800">30 min</option></select></label>
+        <div id="aggToggles" class="toggles"></div>
+        <button class="btn small" type="submit">Save</button>
+      </form>
+      <div id="sourceSummary" class="muted small"></div>
+    </section>
+  </div>
+</main>
+
+<!-- ============================== ASSISTANT ============================== -->
+<aside id="chat" class="chat" hidden>
+  <header><b>💬 Job-search assistant</b><span id="chatMode" class="muted small"></span><span class="spacer"></span>
+    <button id="chatClear" class="btn ghost small" title="Clear conversation">Clear</button>
+    <button id="chatClose" class="btn ghost small">✕</button></header>
+  <div id="chatLog" class="chat-log"></div>
+  <div id="chatSuggest" class="chips suggest">
+    <button class="chip">What should I apply to today?</button>
+    <button class="chip">Which jobs need me and why?</button>
+    <button class="chip">How do Amazon SDE1 interviews go?</button>
+    <button class="chip">Summarise my progress this week</button>
+  </div>
+  <form id="chatForm" class="chat-form">
+    <textarea id="chatInput" rows="2" placeholder="Ask about any job, company, interview or the dashboard…"></textarea>
+    <button class="btn primary">Send</button>
+  </form>
+</aside>
+
+<!-- ============================== OVERLAYS ============================== -->
 <div id="drawer" class="drawer" hidden>
   <div class="drawer-inner">
     <button class="close" id="drawerClose">✕</button>
@@ -103,16 +420,14 @@
 
 <dialog id="confirmDialog">
   <form method="dialog">
-    <h3>Apply to these jobs?</h3>
-    <p class="muted">For each job I will build a tailored one-page résumé, fill the form in the automation browser
-      (including each portal’s required privacy-notice acknowledgement) and — if auto-submit is on and every required
-      field is answered — submit it. CAPTCHAs, sign-ins and
-      unanswered questions are never bypassed: those turn <b class="amber">amber</b>/<b class="red">red</b> and the
-      pre-filled tab is left open for you.</p>
+    <h3 id="confirmTitle">Apply to these jobs?</h3>
+    <p class="muted" id="confirmText">For each job the agent tailors a one-page résumé and fills the form in one tab, then closes it.
+      If auto-submit is on and every required field is answered it submits; otherwise the job moves to <b class="amber">Needs you</b>.
+      CAPTCHAs and sign-ins are never bypassed.</p>
     <ul id="confirmList"></ul>
     <menu>
       <button value="cancel" class="btn ghost">Cancel</button>
-      <button value="ok" class="btn apply" id="confirmOk">Yes, apply</button>
+      <button value="ok" class="btn apply" id="confirmOk">Yes</button>
     </menu>
   </form>
 </dialog>
@@ -129,17 +444,24 @@
   </form>
 </dialog>
 
-<dialog id="resumePreviewDialog">
+<dialog id="modal" class="modal">
   <form method="dialog">
-    <button class="close" id="resumePreviewClose">✕</button>
-    <div id="resumePreviewContent"></div>
-    <menu>
-      <button value="cancel" class="btn ghost">Close</button>
-    </menu>
+    <button class="close" value="close">✕</button>
+    <div id="modalBody"></div>
+    <menu><button value="close" class="btn ghost">Close</button></menu>
   </form>
 </dialog>
 
 <div id="toasts" class="toasts"></div>
-<script src="/static/app.js"></script>
+<script src="/static/js/core.js"></script>
+<script src="/static/js/jobs.js"></script>
+<script src="/static/js/jobdetail.js"></script>
+<script src="/static/js/agent.js"></script>
+<script src="/static/js/outreach.js"></script>
+<script src="/static/js/referrals.js"></script>
+<script src="/static/js/prep.js"></script>
+<script src="/static/js/settings.js"></script>
+<script src="/static/js/chat.js"></script>
+<script src="/static/js/main.js"></script>
 </body>
 </html>
