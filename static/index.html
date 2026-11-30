@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Job Radar — Ashish</title>
   <link rel="icon" href="data:,">
+  <script>
+    /* Apply the saved theme before the page paints (no flash of the wrong theme). Dark is the default. */
+    try { if (localStorage.getItem('jobradar.theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) { /* storage blocked */ }
+  </script>
   <link rel="stylesheet" href="/static/styles.css">
 </head>
 <body>
@@ -29,6 +33,7 @@
       <span class="spin" hidden></span><span class="label">↻ Refresh</span>
     </button>
     <button id="notifyBtn" class="btn ghost" title="Desktop alerts for new openings">🔔</button>
+    <button id="themeToggle" class="btn ghost theme-toggle" type="button" title="Switch to light theme" aria-label="Switch to light theme">☀️</button>
     <button id="chatToggle" class="btn assistant-btn" title="Ask the assistant anything about your job search">💬 Assistant</button>
   </div>
 </header>

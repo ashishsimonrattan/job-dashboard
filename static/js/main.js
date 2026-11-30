@@ -41,6 +41,9 @@ async function tick() {
 }
 
 function bindGlobal() {
+  applyTheme(document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
+  $('#themeToggle').onclick = toggleTheme;
+  window.addEventListener('storage', e => { if (e.key === THEME_KEY) applyTheme(e.newValue); });  // keep other tabs in sync
   $('#refreshBtn').onclick = safe(async () => { await api('/api/refresh', {}); await loadStatus(); });
   $('#notifyBtn').onclick = safe(async () => {
     if (!('Notification' in window)) return toast('Notifications not supported', 'err');

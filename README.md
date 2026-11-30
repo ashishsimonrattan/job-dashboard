@@ -22,6 +22,8 @@ cd job-dashboard
 | **Settings** | AI provider key, Gmail App Password, outreach options, your **application profile** (email/phone/CTC used in forms), signed-in accounts for the automation browser, scanning switches. |
 | **💬 Assistant** | Ask anything about your jobs, the agent, referrals, a company's interviews or your outreach. It reads live dashboard data and proposes actions as buttons; nothing happens until you click. |
 
+**☀️ / 🌙** in the header switches between the dark and light themes; the choice is remembered in this browser.
+
 ## Where jobs come from
 Scanned every few minutes (Settings → Scanning), de-duplicated across sites (company career sites win over aggregators):
 - **Company career sites**: Google, Microsoft, Amazon; big tech on **Workday** (Adobe, Salesforce, NVIDIA, PayPal, …);
