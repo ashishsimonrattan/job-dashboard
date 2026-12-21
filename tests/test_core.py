@@ -18,15 +18,23 @@ sys.path.insert(0, str(ROOT))
 TMP = Path(tempfile.mkdtemp(prefix="lazyapply-tests-"))
 from jobapp import config  # noqa: E402
 
-shutil.copy(config.SETTINGS_PATH, TMP / "settings.json")
+# Tests run against the committed example templates, never your personal profile/settings/résumé.
+shutil.copy(ROOT / "settings.example.json", TMP / "settings.json")
+shutil.copy(ROOT / "profile.example.json", TMP / "profile.json")
+(TMP / "resume").mkdir()
+shutil.copy(ROOT / "resume" / "base_resume.example.tex", TMP / "resume" / "base_resume.tex")
 config.SETTINGS_PATH = TMP / "settings.json"
+config.PROFILE_PATH = TMP / "profile.json"
+config.RESUME_DIR = TMP / "resume"
 config.DB_PATH = TMP / "jobs.db"
 config.SHOTS_DIR = TMP / "shots"
 from jobapp import db, vault  # noqa: E402
 
 db.DB_PATH = TMP / "jobs.db"
 vault.SECRETS_PATH = TMP / "secrets.json"
-from jobapp import assistant, forms, intelligence, llm, outreach  # noqa: E402
+from jobapp import answers, assistant, forms, intelligence, llm, outreach, tailor  # noqa: E402
+
+answers.RESUME_DIR = intelligence.RESUME_DIR = tailor.RESUME_DIR = config.RESUME_DIR
 
 
 class MockAI(BaseHTTPRequestHandler):
@@ -70,15 +78,15 @@ class MockAI(BaseHTTPRequestHandler):
             message = {"role": "assistant", "content": "```json\n" + json.dumps({"answer": options, "confident": True}) + "\n```"}
         elif "TARGET JOB" in text:
             content = ("Software Development Engineer who scaled systems to 9999 users and cut costs 77%." if "Invented Inc" in text else
-                       "Software Development Engineer building Go microservices at Amadeus; migrated 15 legacy services to "
+                       "Software Development Engineer building Go microservices at Example Corp; migrated 15 legacy services to "
                        "Golang microservices and built Kafka event pipelines.")
             message = {"role": "assistant", "content": content}
         elif "INVENT" in text or "Invented Inc" in text:
-            message = {"role": "assistant", "content": json.dumps({"subject": "Hello", "body": "I scaled systems to 9999 users at Amadeus, cutting costs 77% and more."})}
+            message = {"role": "assistant", "content": json.dumps({"subject": "Hello", "body": "I scaled systems to 9999 users at Example Corp, cutting costs 77% and more."})}
         else:
             message = {"role": "assistant", "content": json.dumps({"subject": "Engineer keen on Acme", "body":
-                       "Hi Jane,\n\nI build Go microservices at Amadeus and migrated 15 legacy services to Golang. "
-                       "I'd love to help Acme. Résumé attached.\n\nThanks,\nAshish"})}
+                       "Hi Jane,\n\nI build Go microservices at Example Corp and migrated 15 legacy services to Golang. "
+                       "I'd love to help Acme. Résumé attached.\n\nThanks,\nAlex"})}
         self._send({"choices": [{"message": message}], "usage": {"prompt_tokens": 10, "completion_tokens": 5}})
 
 
@@ -178,7 +186,7 @@ class IntelligenceTests(unittest.TestCase):
         self.assertLess(poor[0], 45)
         self.assertIn("Go", good[1]["matched"])
         facts = intelligence.fact_sheet()
-        self.assertIn("Amadeus Software Labs", facts)
+        self.assertIn("Example Corp", facts)
         self.assertNotIn("10K+ RPS", facts)  # fabricated knowledge-base claim must not leak in
         self.assertNotIn("2.5", facts.split("Total professional experience:")[1].split("\n")[0])
 

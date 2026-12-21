@@ -1,6 +1,6 @@
 """LinkedIn automation tests: message composition and ranking (pure), pacing and approvals (temp database), the
 browser flows (referral search, invites, acceptance, messaging, replies, Easy Apply) against tests/fake_linkedin.py,
-and the agent wiring. Nothing touches the real LinkedIn, your browser profile, settings, profile.json or database.
+and the agent wiring. Nothing touches the real LinkedIn, your browser profile, settings, profile.json, résumé or database.
 
 Run from the project root:  python -m unittest discover -s tests -p "test_linkedin.py" -v
 """
@@ -23,15 +23,19 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 TMP = Path(tempfile.mkdtemp(prefix="lazyapply-li-tests-"))
 from jobapp import config  # noqa: E402
 
-shutil.copy(config.SETTINGS_PATH, TMP / "settings.json")
-shutil.copy(config.PROFILE_PATH, TMP / "profile.json")
-from jobapp import db, vault  # noqa: E402
+# Tests run against the committed example templates, never your personal profile/settings/résumé.
+shutil.copy(ROOT / "settings.example.json", TMP / "settings.json")
+shutil.copy(ROOT / "profile.example.json", TMP / "profile.json")
+(TMP / "resume").mkdir()
+shutil.copy(ROOT / "resume" / "base_resume.example.tex", TMP / "resume" / "base_resume.tex")
+from jobapp import answers, db, intelligence, tailor, vault  # noqa: E402
 
 
 def _point():
     """Other test modules re-point the shared paths on import; (re)claim them."""
     config.SETTINGS_PATH, config.PROFILE_PATH = TMP / "settings.json", TMP / "profile.json"
     config.DB_PATH, config.SHOTS_DIR = TMP / "jobs.db", TMP / "shots"
+    config.RESUME_DIR = answers.RESUME_DIR = intelligence.RESUME_DIR = tailor.RESUME_DIR = TMP / "resume"
     db.DB_PATH = TMP / "jobs.db"
     vault.SECRETS_PATH = TMP / "secrets.json"
 
