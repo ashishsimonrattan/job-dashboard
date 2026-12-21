@@ -1,7 +1,7 @@
 'use strict';
 /* Interview prep tab: interview experiences from LeetCode / Reddit, filtered by company, level, source and text. */
 
-const PREP_VISIT_KEY = 'jobradar.prepVisit';
+const PREP_VISIT_KEY = 'lazyapply.prepVisit';
 const LEVELS = ['SDE1', 'SDE2', 'SDE3', 'New grad', 'Intern', 'Other'];
 const prep = { company: '', level: '', source: '', q: '', onlyNew: false, offset: 0, items: [], total: 0, facetsAt: 0 };
 let prepSearchTimer = null;

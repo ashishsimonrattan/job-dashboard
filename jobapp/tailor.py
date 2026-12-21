@@ -14,7 +14,7 @@ import re
 import shutil
 import subprocess
 
-from .config import BUILD_DIR, RESUME_DIR, load_settings
+from .config import BUILD_DIR, RESUME_DIR, load_profile, load_settings
 from . import resume_tailor_backend
 
 PROFILES = {
@@ -173,7 +173,10 @@ def _compile(workdir, stem):
         problems.append(f"{metrics['pages']} pages")
     if "Overfull" in log:
         problems.append("overfull line")
-    for required in ("Ashish Simon Rattan", "you@example.com", "Experience", "Education"):
+    profile = load_profile()
+    for required in (profile.get("full_name", ""), profile.get("email", ""), "Experience", "Education"):
+        if not required:
+            continue
         if required not in metrics["text"]:
             problems.append(f"missing '{required}'")
     return pdf, problems, metrics

@@ -11,7 +11,7 @@ from .config import load_settings
 
 SESSION = "default"
 MAX_STEPS = 6
-SYSTEM = """You are Job Radar's assistant, helping {name} (software engineer, {years} years of experience, based in
+SYSTEM = """You are Lazy Apply's assistant, helping {name} (software engineer, {years} years of experience, based in
 {location}) with an SDE-1 / 0-2-years job search. Ground every claim about jobs, statuses, experiences or contacts in
 tool results; say so when something isn't in the data. Use the candidate facts below for advice and never invent
 experience. Be concise and practical: bullets, short paragraphs, concrete next steps.

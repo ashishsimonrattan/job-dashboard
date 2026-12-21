@@ -1,0 +1,119 @@
+\documentclass[letterpaper,11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[scaled=0.95]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\renewcommand{\baselinestretch}{1.05}
+\usepackage[empty]{fullpage}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\usepackage[english]{babel}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\ifdefined\pdfglyphtounicode
+  \input{glyphtounicode}
+\fi
+\definecolor{black}{RGB}{0,0,0}
+\color{black}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+\addtolength{\oddsidemargin}{-0.5in}
+\addtolength{\evensidemargin}{-0.5in}
+\addtolength{\textwidth}{1.25in}
+\addtolength{\topmargin}{-.7in}
+\addtolength{\textheight}{1.0in}
+\newlength{\resumeWidth}
+\setlength{\resumeWidth}{\dimexpr\textwidth+0.1in\relax}
+\urlstyle{same}
+\titleformat{\section}
+  {\vspace{-4pt}\bfseries\large\raggedright}
+  {}{0em}{}[\color{black}\titlerule\vspace{-5pt}]
+\ifdefined\pdfgentounicode
+  \pdfgentounicode=1
+\fi
+\newcommand{\resumeItem}[1]{\item\small{#1\vspace{-1pt}}}
+\newcommand{\resumeSubheading}[4]{
+  \vspace{-2pt}\item
+  \begin{tabular*}{\resumeWidth}[t]{l@{\extracolsep{\fill}}r}
+    \textbf{#1} & #2 \\
+    \textit{\small#3} & \textit{\small#4} \\
+  \end{tabular*}\vspace{-7pt}
+}
+\newcommand{\resumeProjectHeading}[3]{
+  \vspace{-2pt}\item
+  \begin{tabular*}{\resumeWidth}[t]{l@{\extracolsep{\fill}}r}
+    \textbf{#1} $|$ \small #2 & \textit{\small#3} \\
+  \end{tabular*}\vspace{-7pt}
+}
+\newcommand{\resumeProjectItem}[1]{\item\small{#1\vspace{-3pt}}}
+\newcommand{\resumeItemListStart}{\begin{itemize}}
+\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{-6pt}}
+\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=-0.1in,label={}]}
+\newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
+\providecommand{\resumeProfile}{
+  \textbf{Software Engineer} with experience building backend services, REST APIs, and web applications.
+  Replace this paragraph with a short summary of your own experience and strengths.
+}
+\providecommand{\resumeFrameworks}{Spring Boot, React.js, Django}
+\providecommand{\resumeLanguages}{Python, Java, Go}
+\providecommand{\resumeCloudTools}{Git, CI/CD, Docker, Kubernetes, AWS}
+\begin{document}
+\begin{center}
+  {\Huge\bfseries Alex Doe}\\\vspace{2pt}
+  \small Bengaluru, India $|$ +91-9000000000 $|$
+  \href{mailto:alex.doe@example.com}{alex.doe@example.com} $|$
+  \href{https://www.linkedin.com/in/your-handle}{linkedin} $|$
+  \href{https://github.com/your-handle}{github}
+\end{center}
+\vspace{-19pt}
+\section{Profile}
+\resumeProfile
+\vspace{-10pt}
+\section{Technical Skills}
+\begin{itemize}[leftmargin=0in,label={}]
+\small{\item{
+  \textbf{Languages}: \resumeLanguages \\
+  \textbf{Frameworks}: \resumeFrameworks \\
+  \textbf{Databases}: PostgreSQL, MySQL, Redis \\
+  \textbf{Systems}: REST APIs, Microservices, Distributed Systems, Kafka, Linux \\
+  \textbf{Cloud/Tools}: \resumeCloudTools
+}}
+\end{itemize}
+\vspace{-14pt}
+\section{Experience}
+\resumeSubHeadingListStart
+\resumeSubheading{Example Corp}{\textbf{Bengaluru, India}}
+  {Software Engineer}{July 2024 -- Present}
+\resumeItemListStart
+\resumeItem{\textbf{Built REST APIs in Go} for an internal platform, serving production traffic with a 200ms latency SLO.}
+\resumeItem{\textbf{Built Kafka event pipelines} for asynchronous processing and cross-service synchronization.}
+\resumeItem{\textbf{Deployed services with Docker and Kubernetes}, improving deployment consistency.}
+\resumeItem{\textbf{Reduced manual monitoring by 50\%} by adding dashboards and SLA-based alerts.}
+\resumeItemListEnd
+\resumeSubheading{Example Startup}{\textbf{Remote}}
+  {Software Engineer Intern}{Jan 2024 -- June 2024}
+\resumeItemListStart
+\resumeItem{\textbf{Built React admin pages} backed by Spring Boot REST APIs.}
+\resumeItem{\textbf{Wrote unit tests} that raised coverage of core modules to 80\%.}
+\resumeItemListEnd
+\resumeSubHeadingListEnd
+\section{Projects}
+\resumeSubHeadingListStart
+\resumeProjectHeading{Sample Project}
+  {Python, PostgreSQL, React}
+  {2024}
+\resumeItemListStart
+\resumeProjectItem{\textbf{Built a full-stack web app} with authentication and real-time updates.}
+\resumeProjectItem{\textbf{Containerized the app with Docker} for one-command local setup.}
+\resumeItemListEnd
+\resumeSubHeadingListEnd
+\vspace{-2pt}
+\section{Education}
+\resumeSubHeadingListStart
+\resumeSubheading{Example Institute of Technology}{\textbf{2020 -- 2024}}
+  {B.E. in Computer Science and Engineering}{CGPA: \textbf{8.0}}
+\resumeSubHeadingListEnd
+\end{document}

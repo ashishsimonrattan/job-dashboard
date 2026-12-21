@@ -17,6 +17,19 @@ PROFILE_PATH = ROOT / "profile.json"
 
 _lock = threading.Lock()
 
+
+def ensure_personal_files():
+    """Create the git-ignored personal files from their committed *.example templates when missing."""
+    import shutil
+
+    for path in (SETTINGS_PATH, PROFILE_PATH, RESUME_DIR / "base_resume.tex"):
+        example = path.with_name(path.name.replace(".", ".example.", 1))
+        if not path.exists() and example.exists():
+            shutil.copyfile(example, path)
+
+
+ensure_personal_files()
+
 # Defaults for everything newer than settings.json; values in the file win.
 DEFAULTS = {
     "poll_enabled": True,

@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-TMP = Path(tempfile.mkdtemp(prefix="jobradar-li-tests-"))
+TMP = Path(tempfile.mkdtemp(prefix="lazyapply-li-tests-"))
 from jobapp import config  # noqa: E402
 
 shutil.copy(config.SETTINGS_PATH, TMP / "settings.json")

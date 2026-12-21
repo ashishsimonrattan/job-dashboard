@@ -1,5 +1,5 @@
 'use strict';
-/* Shared helpers, state and navigation for Job Radar. Loaded first. */
+/* Shared helpers, state and navigation for Lazy Apply. Loaded first. */
 
 const STATUS = {
   new:            { label: 'New',          color: 'var(--new)',       hint: 'Just discovered — not reviewed yet' },
@@ -73,7 +73,7 @@ function safe(fn) {
 }
 
 /* Light / dark theme. The <head> script applies the saved choice before the first paint; this keeps the button in sync. */
-const THEME_KEY = 'jobradar.theme';
+const THEME_KEY = 'lazyapply.theme';
 
 function applyTheme(theme) {
   const light = theme === 'light';

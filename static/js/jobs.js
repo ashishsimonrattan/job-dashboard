@@ -1,7 +1,7 @@
 'use strict';
 /* Jobs view: filters, status chips, table (paged), selection, row actions, notifications. */
 
-const FILTER_KEY = 'jobradar.filters.v2';
+const FILTER_KEY = 'lazyapply.filters.v2';
 
 function beep() {
   try {
@@ -21,7 +21,7 @@ function notifyNew(newJobs) {
     });
     n.onclick = () => { window.focus(); n.close(); };
   }
-  document.title = `(${newJobs.length} new) Job Radar`;
+  document.title = `(${newJobs.length} new) Lazy Apply`;
 }
 
 function reasonsOf(j) {

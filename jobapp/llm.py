@@ -92,7 +92,7 @@ def _headers(cfg):
             raise NotConfigured("No AI API key saved. Add one in Settings.")
         headers["Authorization"] = f"Bearer {key}"
     if cfg["provider"] == "openrouter":
-        headers.update({"HTTP-Referer": "http://127.0.0.1:8765", "X-Title": "Job Radar"})
+        headers.update({"HTTP-Referer": "http://127.0.0.1:8765", "X-Title": "Lazy Apply"})
     return headers
 
 

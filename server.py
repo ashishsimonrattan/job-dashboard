@@ -1,4 +1,4 @@
-"""Job Radar server: python server.py -> http://127.0.0.1:8765 (binds to localhost only)."""
+"""Lazy Apply server: python server.py -> http://127.0.0.1:8765 (binds to localhost only)."""
 import json
 import mimetypes
 import re
@@ -636,7 +636,7 @@ QUIET = ("/api/jobs", "/api/status", "/api/events", "/api/accounts", "/api/agent
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "JobRadar/2.0"
+    server_version = "LazyApply/2.0"
 
     def log_message(self, fmt, *args):
         if self.command == "POST" or not any(self.path.startswith(p) for p in QUIET):
@@ -739,7 +739,7 @@ def main():
     background.start()
     settings = load_settings()
     server = ThreadingHTTPServer((settings["host"], settings["port"]), Handler)
-    print(f"Job Radar running at http://{settings['host']}:{settings['port']}")
+    print(f"Lazy Apply running at http://{settings['host']}:{settings['port']}")
     try:
         server.serve_forever()
     except KeyboardInterrupt:

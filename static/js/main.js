@@ -56,7 +56,7 @@ function bindGlobal() {
     showView(tab.dataset.view);
   };
   window.addEventListener('hashchange', () => showView(location.hash.slice(1)));
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) document.title = 'Job Radar'; });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) document.title = 'Lazy Apply'; });
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
     if ($('#modal').open) $('#modal').close();

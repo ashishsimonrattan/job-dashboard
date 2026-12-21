@@ -1,4 +1,9 @@
-﻿# Browser data and cache
+﻿# Personal data (copied from the *.example files on first run; never commit these)
+profile.json
+settings.json
+resume/base_resume.tex
+
+# Browser data and cache
 data/
 .vscode/
 

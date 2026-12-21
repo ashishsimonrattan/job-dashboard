@@ -1,4 +1,4 @@
-"""Backend tests for Job Radar v2 (stdlib unittest; no network, no real browser, no real AI provider).
+"""Backend tests for Lazy Apply v2 (stdlib unittest; no network, no real browser, no real AI provider).
 
 Run from the project root:  python -m unittest discover -s tests -v
 A mock OpenAI-compatible server stands in for the AI provider, and all state lives in a temp directory.
@@ -15,7 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-TMP = Path(tempfile.mkdtemp(prefix="jobradar-tests-"))
+TMP = Path(tempfile.mkdtemp(prefix="lazyapply-tests-"))
 from jobapp import config  # noqa: E402
 
 shutil.copy(config.SETTINGS_PATH, TMP / "settings.json")

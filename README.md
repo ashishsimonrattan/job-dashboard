@@ -1,4 +1,4 @@
-# Job Radar
+# Lazy Apply
 
 A local job-search command centre for an India-based software engineer (SDE-1 / new-grad / 0–2 years). It finds
 openings across company career sites and job boards, scores each one against your **verified** résumé, applies through an
@@ -9,6 +9,11 @@ assistant you can ask about any of it.
 cd job-dashboard
 .\start.ps1          # opens http://127.0.0.1:8765, logs to data\server.log (Ctrl+C or closing the window stops it cleanly)
 ```
+
+## Your personal data
+`profile.json`, `settings.json` and `resume/base_resume.tex` hold your personal details and are **git-ignored**. On the
+first run they are created from the committed templates `profile.example.json`, `settings.example.json` and
+`resume/base_resume.example.tex`; edit the copies (not the templates) with your own details. Never commit them.
 
 ## What's inside
 
@@ -146,8 +151,9 @@ finished. Don't delete the profile folder or open it with another browser.
 | `jobapp/ctc.py` | Pay (CTC) extraction in lakhs per annum |
 | `jobapp/assistant.py`, `llm.py`, `vault.py` | Assistant, AI client, encrypted secrets |
 | `jobapp/accounts.py` | Sign-in status of the automation browser profile |
-| `profile.json` | Your standard form answers (key fields are editable in Settings → Application profile) |
-| `settings.json` | Sources, pacing, email, AI and other options (defaults live in `jobapp/config.py`) |
+| `profile.json` | Your standard form answers (git-ignored; created from `profile.example.json`; key fields are editable in Settings → Application profile) |
+| `settings.json` | Sources, pacing, email, AI and other options (git-ignored; created from `settings.example.json`; defaults live in `jobapp/config.py`) |
+| `resume/base_resume.tex` | Your full résumé bullet pool (git-ignored; created from `resume/base_resume.example.tex`) |
 
 ## Tests
 ```powershell
